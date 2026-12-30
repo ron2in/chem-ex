@@ -616,6 +616,333 @@
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
+  /* ===================== SYNC MODAL (EXPORT / IMPORT / RESET) ===================== */
+  var SYNC_PREFIX = 'CHEMEX1:';
+  var pendingSyncPayload = null;
+
+  function utf8ToBase64(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = '';
+    var chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+
+  function base64ToUtf8(b64) {
+    var clean = b64.replace(/\s+/g, '');
+    var bin = atob(clean);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  }
+
+  function collectChemExStorage() {
+    var out = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('chem_ex_') === 0) {
+          out[k] = localStorage.getItem(k);
+        }
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  function clearAllChemExStorage() {
+    var keys = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('chem_ex_') === 0) keys.push(k);
+      }
+      keys.forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) {}
+  }
+
+  function buildSyncPayload() {
+    return {
+      app: 'chem-ex',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      storage: collectChemExStorage()
+    };
+  }
+
+  function summarizeStorage(storageObj) {
+    var safeParse = function (val, fb) {
+      if (typeof val !== 'string') return val && typeof val === 'object' ? val : fb;
+      try { return JSON.parse(val); } catch (e) { return fb; }
+    };
+    var statusMap = safeParse(storageObj[LS_STATUS], {});
+    var fcMap = safeParse(storageObj[LS_FC], {});
+    var quizMap = safeParse(storageObj[LS_QUIZ], {});
+    var trMap = safeParse(storageObj[LS_TRAINER], {});
+    var examArr = safeParse(storageObj[LS_EXAM_HIST], []);
+
+    var topicsMarked = Object.keys(statusMap).filter(function (k) {
+      return statusMap[k] === 'studied' || statusMap[k] === 'passed';
+    }).length;
+    var topicsPassed = Object.keys(statusMap).filter(function (k) { return statusMap[k] === 'passed'; }).length;
+    var fcCount = Object.keys(fcMap).length;
+    var quizCount = Object.keys(quizMap).length;
+    var trainerAnswers = Object.keys(trMap).reduce(function (sum, k) {
+      return sum + (trMap[k] && trMap[k].total ? trMap[k].total : 0);
+    }, 0);
+    var examCount = Array.isArray(examArr) ? examArr.length : 0;
+
+    return {
+      keyCount: Object.keys(storageObj).length,
+      topicsMarked: topicsMarked,
+      topicsPassed: topicsPassed,
+      fcCount: fcCount,
+      quizCount: quizCount,
+      trainerAnswers: trainerAnswers,
+      examCount: examCount
+    };
+  }
+
+  function parseSyncInput(rawText) {
+    var text = (rawText || '').trim();
+    if (!text) throw new Error('Вставьте код CHEMEX1:... или JSON резервной копии.');
+
+    var jsonStr = text;
+    if (text.indexOf(SYNC_PREFIX) === 0) {
+      try {
+        jsonStr = base64ToUtf8(text.slice(SYNC_PREFIX.length));
+      } catch (e) {
+        throw new Error('Не удалось декодировать код CHEMEX1 (возможно, он обрезан или повреждён).');
+      }
+    }
+
+    var parsed;
+    try {
+      parsed = JSON.parse(jsonStr);
+    } catch (e) {
+      throw new Error('Неверный формат данных: ожидается код CHEMEX1:... или корректный JSON.');
+    }
+
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('Некорректная структура резервной копии.');
+    }
+    if (parsed.app && parsed.app !== 'chem-ex') {
+      throw new Error('Этот файл относится к другому приложению («' + String(parsed.app) + '»).');
+    }
+
+    var rawStorage = (parsed.storage && typeof parsed.storage === 'object' && !Array.isArray(parsed.storage))
+      ? parsed.storage
+      : parsed;
+
+    var cleanStorage = {};
+    Object.keys(rawStorage).forEach(function (k) {
+      if (k.indexOf('chem_ex_') !== 0) return;
+      var v = rawStorage[k];
+      if (typeof v === 'string') {
+        cleanStorage[k] = v;
+      } else if (v !== null && v !== undefined) {
+        cleanStorage[k] = JSON.stringify(v);
+      }
+    });
+
+    if (!Object.keys(cleanStorage).length && !parsed.app) {
+      throw new Error('В данных не найдено ни одного ключа с префиксом chem_ex_.');
+    }
+
+    return {
+      app: 'chem-ex',
+      version: parsed.version || 1,
+      exportedAt: parsed.exportedAt || null,
+      storage: cleanStorage
+    };
+  }
+
+  function applySyncPayload(payload) {
+    clearAllChemExStorage();
+    Object.keys(payload.storage).forEach(function (k) {
+      if (k.indexOf('chem_ex_') === 0) {
+        try { localStorage.setItem(k, payload.storage[k]); } catch (e) {}
+      }
+    });
+  }
+
+  function openSyncModal() {
+    var modal = document.getElementById('sync-modal');
+    var bd = document.getElementById('sync-backdrop');
+    var expEl = document.getElementById('sync-export-code');
+    var metaEl = document.getElementById('sync-current-meta');
+    var prevEl = document.getElementById('sync-import-preview');
+    var applyBtn = document.getElementById('sync-apply-btn');
+    var impEl = document.getElementById('sync-import-input');
+    if (!modal) return;
+
+    closeMobileSidebar();
+    var payload = buildSyncPayload();
+    var sum = summarizeStorage(payload.storage);
+    var encoded = SYNC_PREFIX + utf8ToBase64(JSON.stringify(payload));
+    if (expEl) expEl.value = encoded;
+    if (metaEl) metaEl.textContent = 'тем: ' + sum.topicsMarked + ' · карт.: ' + sum.fcCount + ' · билетов: ' + sum.examCount;
+    if (impEl) impEl.value = '';
+    if (prevEl) { prevEl.hidden = true; prevEl.innerHTML = ''; prevEl.className = 'sync-preview'; }
+    if (applyBtn) applyBtn.disabled = true;
+    pendingSyncPayload = null;
+
+    modal.hidden = false;
+    if (bd) bd.hidden = false;
+    ['open-sync-btn', 'open-sync-topbar-btn'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.setAttribute('aria-expanded', 'true');
+    });
+  }
+
+  function closeSyncModal() {
+    var modal = document.getElementById('sync-modal');
+    var bd = document.getElementById('sync-backdrop');
+    if (modal) modal.hidden = true;
+    if (bd) bd.hidden = true;
+    ['open-sync-btn', 'open-sync-topbar-btn'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  function initSyncModal() {
+    var openBtn = document.getElementById('open-sync-btn');
+    var openTopBtn = document.getElementById('open-sync-topbar-btn');
+    var closeBtn = document.getElementById('close-sync-btn');
+    var bd = document.getElementById('sync-backdrop');
+    var copyBtn = document.getElementById('sync-copy-btn');
+    var dlBtn = document.getElementById('sync-download-btn');
+    var impEl = document.getElementById('sync-import-input');
+    var fileEl = document.getElementById('sync-file-input');
+    var valBtn = document.getElementById('sync-validate-btn');
+    var prevEl = document.getElementById('sync-import-preview');
+    var applyBtn = document.getElementById('sync-apply-btn');
+
+    if (openBtn) openBtn.addEventListener('click', openSyncModal);
+    if (openTopBtn) openTopBtn.addEventListener('click', openSyncModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeSyncModal);
+    if (bd) bd.addEventListener('click', closeSyncModal);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeSyncModal();
+    });
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var expEl = document.getElementById('sync-export-code');
+        if (!expEl) return;
+        var val = expEl.value;
+        var done = function () { toast('Скопировано!'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(done).catch(function () {
+            expEl.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            done();
+          });
+        } else {
+          expEl.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          done();
+        }
+      });
+    }
+
+    if (dlBtn) {
+      dlBtn.addEventListener('click', function () {
+        var payload = buildSyncPayload();
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        var d = new Date();
+        var stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        a.href = url;
+        a.download = 'chem-ex-progress-' + stamp + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        toast('Файл резервной копии сохранён');
+      });
+    }
+
+    function runValidate() {
+      if (!impEl || !prevEl || !applyBtn) return;
+      var txt = impEl.value.trim();
+      if (!txt) {
+        pendingSyncPayload = null;
+        applyBtn.disabled = true;
+        prevEl.hidden = true;
+        return;
+      }
+      try {
+        var parsed = parseSyncInput(txt);
+        var sum = summarizeStorage(parsed.storage);
+        var dateLabel = 'не указана';
+        if (parsed.exportedAt) {
+          var dt = new Date(parsed.exportedAt);
+          if (!isNaN(dt.getTime())) {
+            dateLabel = dt.toLocaleDateString('ru-RU') + ' ' + dt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+          }
+        }
+        pendingSyncPayload = parsed;
+        applyBtn.disabled = false;
+        prevEl.className = 'sync-preview is-ok';
+        prevEl.hidden = false;
+        prevEl.innerHTML =
+          '<strong>Бэкап распознан!</strong> (дата: ' + dateLabel + ')<br>' +
+          'Тем отмечено: <strong>' + sum.topicsMarked + '</strong> (сдано: ' + sum.topicsPassed + ') · ' +
+          'Карточек: <strong>' + sum.fcCount + '</strong> · ' +
+          'Тестов: <strong>' + sum.quizCount + '</strong> · ' +
+          'Ответов в тренажёрах: <strong>' + sum.trainerAnswers + '</strong> · ' +
+          'Попыток экзамена: <strong>' + sum.examCount + '</strong>';
+      } catch (err) {
+        pendingSyncPayload = null;
+        applyBtn.disabled = true;
+        prevEl.className = 'sync-preview is-err';
+        prevEl.hidden = false;
+        prevEl.textContent = err.message;
+      }
+    }
+
+    if (valBtn) valBtn.addEventListener('click', runValidate);
+    if (impEl) impEl.addEventListener('input', function () {
+      if (this.value.trim().length > 10) runValidate();
+      else {
+        pendingSyncPayload = null;
+        if (applyBtn) applyBtn.disabled = true;
+        if (prevEl) prevEl.hidden = true;
+      }
+    });
+
+    if (fileEl) {
+      fileEl.addEventListener('change', function () {
+        var file = this.files && this.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          if (impEl) impEl.value = String(reader.result || '');
+          runValidate();
+        };
+        reader.readAsText(file, 'utf-8');
+        this.value = '';
+      });
+    }
+
+    if (applyBtn) {
+      applyBtn.addEventListener('click', function () {
+        if (!pendingSyncPayload) return;
+        applySyncPayload(pendingSyncPayload);
+        closeSyncModal();
+        route();
+        toast('Прогресс успешно импортирован!');
+      });
+    }
+  }
+
   function init() {
     // Mobile sidebar controls
     var mt = document.getElementById('menu-toggle');
@@ -630,14 +957,13 @@
     if (sc) sc.addEventListener('click', closeMobileSidebar);
     if (bd) bd.addEventListener('click', closeMobileSidebar);
 
-    // Reset progress
+    // Reset progress (inside Sync modal)
     var resetBtn = document.getElementById('reset-progress-btn');
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
         if (!confirm('Сбросить весь сохранённый прогресс Chem-Ex (статусы тем, карточки, тренажёры, историю билетов)?')) return;
-        [LS_STATUS, LS_QUIZ, LS_FC, LS_TRAINER, LS_EXAM_HIST].forEach(function (k) {
-          try { localStorage.removeItem(k); } catch (e) {}
-        });
+        clearAllChemExStorage();
+        closeSyncModal();
         toast('Прогресс сброшен');
         route();
       });
@@ -645,7 +971,15 @@
 
     window.addEventListener('hashchange', route);
 
+    // Switch "All projects" links to local parent index when opened via file://
+    if (window.location.protocol === 'file:') {
+      document.querySelectorAll('a[data-portal-home]').forEach(function (a) {
+        a.setAttribute('href', '../index.html');
+      });
+    }
+
     if (window.CHEM_REF_UI) window.CHEM_REF_UI.init();
+    initSyncModal();
     initSearch();
     renderChemMath(document.querySelector('.reference-drawer'));
     route();

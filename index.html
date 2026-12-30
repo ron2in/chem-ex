@@ -20,6 +20,16 @@
 
     <!-- Left Fixed Sidebar -->
     <aside id="sidebar" class="sidebar" aria-label="Навигация по порталу">
+      <div class="sidebar-portal-bar">
+        <a href="https://ron2in.github.io/" class="portal-back-link" data-portal-home title="Вернуться на главную страницу со всеми проектами">
+          <svg class="portal-back-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+          <span>Все проекты</span>
+        </a>
+      </div>
+
       <div class="sidebar-brand">
         <a href="#home" class="brand-link" id="brand-home-link">
           <div class="brand-mark" aria-hidden="true">
@@ -106,7 +116,15 @@
           <span><i class="status-dot st-studied"></i> изучено</span>
           <span><i class="status-dot st-passed"></i> сдано</span>
         </div>
-        <button id="reset-progress-btn" class="btn-link-muted" type="button">Сбросить прогресс</button>
+        <button id="open-sync-btn" class="btn btn-sm sidebar-sync-btn" type="button" aria-controls="sync-modal" aria-expanded="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+          <span>Синхронизация</span>
+        </button>
       </div>
     </aside>
 
@@ -118,6 +136,13 @@
           <button id="menu-toggle" class="icon-btn mobile-only" aria-label="Открыть меню" aria-expanded="false">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
+
+          <a href="https://ron2in.github.io/" class="icon-btn mobile-only portal-back-icon" data-portal-home title="Все проекты" aria-label="Все проекты">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </a>
 
           <!-- Global Instant Search -->
           <div class="search-wrap" id="global-search-wrap">
@@ -138,6 +163,15 @@
               <div id="global-progress-fill" class="progress-fill" style="width: 0%"></div>
             </div>
           </div>
+
+          <button id="open-sync-topbar-btn" class="icon-btn" type="button" title="Синхронизация и перенос прогресса" aria-label="Синхронизация прогресса" aria-controls="sync-modal" aria-expanded="false">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+          </button>
 
           <button id="open-reference-btn" class="btn btn-reference" type="button" aria-controls="reference-drawer" aria-expanded="false">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -174,6 +208,62 @@
 
     <div id="reference-body" class="drawer-body"></div>
   </aside>
+
+  <!-- Progress Sync Modal (No Backend) -->
+  <div id="sync-backdrop" class="sync-backdrop" hidden></div>
+  <div id="sync-modal" class="sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title" hidden>
+    <div class="sync-modal-header">
+      <div>
+        <h2 id="sync-modal-title" class="sync-modal-title">Синхронизация прогресса</h2>
+        <p class="sync-modal-subtitle">Перенос всех данных <code>chem_ex_*</code> между ПК и телефоном без бэкенда</p>
+      </div>
+      <button id="close-sync-btn" class="icon-btn" type="button" aria-label="Закрыть окно синхронизации">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="sync-modal-body">
+      <!-- Export Section -->
+      <section class="sync-section">
+        <div class="sync-section-head">
+          <h3>1. Экспорт прогресса</h3>
+          <span id="sync-current-meta" class="sync-meta-pill"></span>
+        </div>
+        <p class="sync-hint">Скопируйте компактный код (безопасен для Telegram/мессенджеров) или скачайте файл <code>.json</code>.</p>
+        <textarea id="sync-export-code" class="sync-textarea mono" readonly rows="3" aria-label="Код экспорта прогресса"></textarea>
+        <div class="sync-actions">
+          <button id="sync-copy-btn" type="button" class="btn btn-primary btn-sm">Скопировать код</button>
+          <button id="sync-download-btn" type="button" class="btn btn-sm">Скачать .json</button>
+        </div>
+      </section>
+
+      <!-- Import Section -->
+      <section class="sync-section">
+        <div class="sync-section-head">
+          <h3>2. Импорт прогресса</h3>
+        </div>
+        <p class="sync-hint">Вставьте код <code>CHEMEX1:...</code> (или JSON) либо загрузите файл резервной копии.</p>
+        <textarea id="sync-import-input" class="sync-textarea mono" rows="3" placeholder="Вставьте сюда код CHEMEX1:... или JSON"></textarea>
+        <div class="sync-actions">
+          <label class="btn btn-sm" style="cursor:pointer">
+            Загрузить .json
+            <input id="sync-file-input" type="file" accept=".json,application/json" hidden>
+          </label>
+          <button id="sync-validate-btn" type="button" class="btn btn-sm">Проверить код</button>
+        </div>
+        <div id="sync-import-preview" class="sync-preview" hidden></div>
+        <div class="sync-actions" style="margin-top:8px">
+          <button id="sync-apply-btn" type="button" class="btn btn-success btn-sm" disabled>Применить прогресс</button>
+        </div>
+      </section>
+
+      <!-- Danger Zone -->
+      <div class="sync-footer">
+        <span style="font-size:0.78rem;color:var(--text-dim)">Очищаются только ключи с префиксом <code>chem_ex_</code></span>
+        <button id="reset-progress-btn" class="btn btn-danger btn-sm" type="button">Сбросить весь прогресс</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

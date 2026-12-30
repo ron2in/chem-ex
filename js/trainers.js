@@ -857,10 +857,81 @@
     if (window.renderChemMath) window.renderChemMath(main);
   }
 
+  /* ===================== DATA: TRICKY ORAL EXAM QUESTIONS ===================== */
+  var TRICKY_ORAL_QUESTIONS = [
+    { id: 'oq-1', topicId: 'topic-02', topicLabel: 'Тема 2: Оксиды',
+      q: 'Почему $\\ce{SiO2}$ и $\\ce{CuO}$ не реагируют с водой, а оксид металла $\\ce{CrO3}$ реагирует?',
+      a: '$\\ce{SiO2}$ — исключение среди кислотных оксидов: из-за прочной атомной кристаллической решётки в воде он нерастворим. $\\ce{CuO}$ соответствует нерастворимому основанию $\\ce{Cu(OH)2}$. А $\\ce{CrO3}$ — оксид металла в высшей С.О. $+6$, т. е. <strong>кислотный оксид</strong>, поэтому он энергично гидратируется: $\\ce{CrO3 + H2O -> H2CrO4}$ (при недостатке воды — $\\ce{H2Cr2O7}$).' },
+    { id: 'oq-2', topicId: 'topic-02', topicLabel: 'Тема 2: Оксиды',
+      q: 'Чем отличаются продукты реакции $\\ce{ZnO + Ca(OH)2}$ в водном растворе и при сплавлении?',
+      a: 'При <strong>сплавлении</strong> (без воды) образуется безводный цинкат: $\\ce{ZnO + Ca(OH)2 ->[t] CaZnO2 + H2O}$. В <strong>водном растворе</strong> образуется гидроксокомплекс: $\\ce{ZnO + Ca(OH)2 + H2O -> Ca[Zn(OH)4]}$.' },
+    { id: 'oq-3', topicId: 'topic-02', topicLabel: 'Тема 2: Оксиды',
+      q: 'Почему $\\ce{Na2O2}$, $\\ce{KO2}$ и $\\ce{OF2}$ нельзя относить к классу оксидов?',
+      a: 'По определению оксид — бинарное соединение с кислородом в С.О. <strong>$-2$</strong>. В пероксиде $\\ce{Na2O2}$ С.О.(O) $= -1$, в надпероксиде $\\ce{KO2}$ С.О.(O) $= -1/2$, а в $\\ce{OF2}$ кислород вообще имеет С.О. <strong>$+2$</strong> (фтор электроотрицательнее).' },
+    { id: 'oq-4', topicId: 'topic-03', topicLabel: 'Тема 3: Кислоты',
+      q: 'Почему $\\ce{HNO3}$ и концентрированная $\\ce{H2SO4}$ не выделяют водород при реакции с металлами?',
+      a: 'Это кислоты-окислители: более сильными окислителями в них являются не ионы $\\ce{H+}$, а центральные атомы <strong>$\\ce{N^{+5}}$</strong> и <strong>$\\ce{S^{+6}}$</strong>. Поэтому восстанавливаются именно они — до $\\ce{NO2, NO, N2O, N2, NH4+}$ (для $\\ce{HNO3}$) или $\\ce{SO2, S, H2S}$ (для конц. $\\ce{H2SO4}$).' },
+    { id: 'oq-5', topicId: 'topic-03', topicLabel: 'Тема 3: Кислоты',
+      q: 'Почему фосфористая кислота $\\ce{H3PO3}$ двухосновная, а соль $\\ce{Na2HPO3}$ считается средней?',
+      a: 'В молекуле $\\ce{H3PO3}$ только <strong>две</strong> гидроксильные группы $\\ce{-OH}$, а третий атом водорода напрямую связан с фосфором (неполярная связь $\\ce{P-H}$ не диссоциирует). Поэтому замещаются лишь 2 атома H, и $\\ce{Na2HPO3}$ — <strong>средняя соль</strong>.' },
+    { id: 'oq-6', topicId: 'topic-03', topicLabel: 'Тема 3: Кислоты',
+      q: 'Почему $\\ce{Fe, Al, Cr}$ можно перевозить в стальных/алюминиевых цистернах с конц. $\\ce{HNO3}$ и $\\ce{H2SO4}$?',
+      a: 'На холоде эти три металла <strong>пассивируются</strong> — на поверхности мгновенно образуется тонкая плотная оксидная плёнка, останавливающая реакцию. При нагревании плёнка разрушается и реакция идёт бурно (до $\\ce{Fe^{3+}, Al^{3+}, Cr^{3+}}$).' },
+    { id: 'oq-7', topicId: 'topic-04', topicLabel: 'Тема 4: Соли',
+      q: 'Почему натрий нельзя использовать для вытеснения меди из водного раствора $\\ce{CuSO4}$?',
+      a: 'Натрий стоит в начале ряда активности и в воде <strong>мгновенно реагирует с самой водой</strong>: $\\ce{2Na + 2H2O -> 2NaOH + H2 ^}$. Затем образовавшаяся щёлочь осаждает голубой осадок: $\\ce{CuSO4 + 2NaOH -> Cu(OH)2 v + Na2SO4}$ — металлическая медь не выпадает!' },
+    { id: 'oq-8', topicId: 'topic-04', topicLabel: 'Тема 4: Соли',
+      q: 'Почему раствор кислой соли $\\ce{NaHCO3}$ имеет слабощелочную среду, а $\\ce{NaHSO4}$ — кислую?',
+      a: 'У $\\ce{HCO3-}$ (слабая $\\ce{H2CO3}$) <em>гидролиз по аниону</em> ($\\ce{HCO3- + H2O <=> H2CO3 + OH-}$) преобладает над диссоциацией. А $\\ce{HSO4-}$ — остаток сильной кислоты, он не гидролизуется и легко отдаёт $\\ce{H+}$.' },
+    { id: 'oq-9', topicId: 'topic-04', topicLabel: 'Тема 4: Соли',
+      q: 'Почему $\\ce{LiNO3}$ разлагается не так, как $\\ce{NaNO3}$ и $\\ce{KNO3}$?',
+      a: 'Исключение ряда активности: нитраты щелочных металлов (кроме Li) разлагаются до нитрита и $\\ce{O2}$ ($\\ce{2KNO3 ->[t] 2KNO2 + O2 ^}$), а <strong>$\\ce{LiNO3}$</strong> из-за малого радиуса $\\ce{Li+}$ — до оксида: $\\ce{4LiNO3 ->[t] 2Li2O + 4NO2 ^ + O2 ^}$.' },
+    { id: 'oq-10', topicId: 'topic-05', topicLabel: 'Тема 5: Генетическая связь',
+      q: 'Как получить осадок $\\ce{Zn(OH)2}$ из $\\ce{Na2[Zn(OH)4]}$ и почему нельзя лить избыток $\\ce{H2SO4}$?',
+      a: 'Пропустить $\\ce{CO2}$: $\\ce{Na2[Zn(OH)4] + 2CO2 -> Zn(OH)2 v + 2NaHCO3}$, либо добавить строго 2 экв. кислоты ($\\ce{+ H2SO4}$). Если налить <strong>избыток</strong> сильной кислоты $\\ce{H2SO4}$, амфотерный $\\ce{Zn(OH)2}$ снова растворится до $\\ce{ZnSO4}$!' },
+    { id: 'oq-11', topicId: 'topic-05', topicLabel: 'Тема 5: Генетическая связь',
+      q: 'Почему серу нельзя перевести в $\\ce{H2SO4}$ схемой «$\\ce{S + O2 -> SO3 + H2O}$»?',
+      a: 'При прямом горении серы образуется только <strong>$\\ce{SO2}$</strong>. Для получения $\\ce{SO3}$ необходима отдельная стадия каталитического окисления: $\\ce{2SO2 + O2 <=>[V2O5, t] 2SO3}$.' },
+    { id: 'oq-12', topicId: 'topic-06', topicLabel: 'Тема 6: Комплексы',
+      q: 'В чём разница между первичной и вторичной диссоциацией комплексных солей?',
+      a: '<strong>Первичная</strong> — полная (необратимая) диссоциация сильного электролита на внешнюю сферу и комплексный ион (рвётся ионная связь): $\\ce{K3[Fe(CN)6] -> 3K+ + [Fe(CN)6]^{3-}}$. <strong>Вторичная</strong> — слабая обратимая диссоциация самого комплексного иона (характеризуется малой константой нестойкости $K_{\\text{нест}}$): $\\ce{[Fe(CN)6]^{3-} <=> Fe^{3+} + 6CN-}$.' },
+    { id: 'oq-13', topicId: 'topic-06', topicLabel: 'Тема 6: Комплексы',
+      q: 'В чём подвох названий лигандов $\\ce{NO2-}$ (нитро-) и $\\ce{NO3-}$ (нитрато-)?',
+      a: 'В методичках часто путают индекс кислорода: <strong>$\\ce{NO2-}$</strong> — это <strong>нитро-</strong> (при связи через N; через O — <em>нитрито-</em>), а <strong>$\\ce{NO3-}$</strong> — это <strong>нитрато-</strong>. Оба имеют заряд $-1$.' },
+    { id: 'oq-14', topicId: 'topic-06', topicLabel: 'Тема 6: Комплексы',
+      q: 'Почему хелатные комплексы устойчивее монодентатных, и почему угарный газ $\\ce{CO}$ токсичен для гемоглобина?',
+      a: 'Хелаты замыкают прочные 5–6-членные циклы (при замещении монодентатных лигандов растёт число свободных частиц — <strong>выигрыш энтропии $\\Delta S > 0$</strong>). А $\\ce{CO}$ образует с $\\ce{Fe^{2+}}$ в геме комплекс (карбоксигемоглобин) в ~200–250 раз прочнее, чем $\\ce{O2}$, блокируя перенос кислорода.' },
+    { id: 'oq-15', topicId: 'topic-06', topicLabel: 'Тема 6: Комплексы',
+      q: 'Почему в $\\ce{[Cu(en)2]SO4}$ координационное число меди равно 4, а не 2?',
+      a: 'Лиганд этилендиамин ($\\text{en}$, $\\ce{H2N-CH2-CH2-NH2}$) — <strong>бидентатный</strong> (два донорных атома азота), поэтому две его молекулы образуют $2 \\times 2 = 4$ координационные связи.' },
+    { id: 'oq-16', topicId: 'topic-07', topicLabel: 'Тема 7: Строение атома',
+      q: 'Чем изотопы ($\\ce{^{39}_{19}K}$ и $\\ce{^{40}_{19}K}$) отличаются от изобаров ($\\ce{^{40}_{19}K}$ и $\\ce{^{40}_{20}Ca}$)?',
+      a: '<strong>Изотопы</strong> — атомы <em>одного элемента</em> (одинаковое $Z = 19$, но разное число нейтронов: 20 и 21). <strong>Изобары</strong> — <em>разные элементы</em> ($Z = 19$ и $20$) с одинаковым массовым (нуклонным) числом ($A = 40$).' },
+    { id: 'oq-17', topicId: 'topic-07', topicLabel: 'Тема 7: Строение атома',
+      q: 'Почему при заполнении электроны идут на $4s$ раньше $3d$, а при ионизации уходят первыми с $4s$?',
+      a: 'У нейтрального атома (по правилу Клечковского) $4s$ имеет меньшую сумму $n+l=4$ (у $3d$: $n+l=5$), поэтому заполняется раньше. Но после заполнения $3d$ его электроны сильнее притягиваются возросшим зарядом ядра и оказываются энергетически <em>ниже</em> внешних $4s$-электронов — поэтому при образовании катионов ($\\ce{Fe^{2+}, Cu^{2+}}$) первыми уходят <strong>$4s$-электроны</strong>!' },
+    { id: 'oq-18', topicId: 'topic-07', topicLabel: 'Тема 7: Строение атома',
+      q: 'Почему энергия ионизации у $\\ce{N}$ выше, чем у $\\ce{O}$, а сродство к электрону у $\\ce{Cl}$ выше, чем у $\\ce{F}$?',
+      a: 'У $\\ce{N}$ ($2p^3$) устойчивый полузаполненный подуровень; у $\\ce{O}$ ($2p^4$) появляется первая спаренная пара с отталкиванием — её легче оторвать. У маленького $\\ce{F}$ сильное межэлектронное отталкивание на $2p$-орбиталях мешает принять новый электрон, поэтому $E_{\\text{ср}}(\\ce{Cl}) > E_{\\text{ср}}(\\ce{F})$.' },
+    { id: 'oq-19', topicId: 'topic-08', topicLabel: 'Тема 8: Химическая связь',
+      q: 'Какие типы химических связей одновременно есть в $\\ce{NH4Cl}$ и $\\ce{K3[Fe(CN)6]}$, и равноценны ли 4 связи в $\\ce{NH4+}$?',
+      a: 'В <strong>$\\ce{NH4Cl}$</strong>: ионная (между $\\ce{NH4+}$ и $\\ce{Cl-}$) + ковалентная полярная (3 обменные + 1 донорно-акцепторная). Все 4 связи $\\ce{N-H}$ в $\\ce{NH4+}$ <strong>абсолютно равноценны</strong> (тетраэдр, $sp^3$). В <strong>$\\ce{K3[Fe(CN)6]}$</strong>: ионная (внешняя сфера) + донорно-акцепторная ($\\ce{Fe-CN}$) + ковалентная полярная ($\\ce{C#N}$).' },
+    { id: 'oq-20', topicId: 'topic-08', topicLabel: 'Тема 8: Химическая связь',
+      q: 'Почему молекула $\\ce{CO2}$ неполярна, хотя связи $\\ce{C=O}$ сильно полярны, а $\\ce{H2O}$ — полярна?',
+      a: '$\\ce{CO2}$ имеет $sp$-гибридизацию и <strong>линейную симметричную</strong> форму ($180^\\circ$): два вектора дипольных моментов компенсируют друг друга ($\\mu = 0$). $\\ce{H2O}$ имеет 2 НЭП и <strong>угловую</strong> форму ($104{,}5^\\circ$), поэтому суммарный дипольный момент $\\mu > 0$.' },
+    { id: 'oq-21', topicId: 'topic-08', topicLabel: 'Тема 8: Химическая связь',
+      q: 'Почему жидкий кислород $\\ce{O2}$ притягивается к магниту (парамагнетик), хотя в методе ВС все электроны спарены?',
+      a: 'Это объясняет <strong>метод молекулярных орбиталей (МО)</strong>: в $\\ce{O2}$ на двух вырожденных разрыхляющих $\\pi^*_{2p}$-орбиталях сидят по правилу Хунда <strong>2 неспаренных электрона</strong>, придающих молекуле магнитный момент.' },
+    { id: 'oq-22', topicId: 'topic-01', topicLabel: 'Тема 1: Введение',
+      q: 'Почему нельзя умножать на $22{,}4$ л/моль для нахождения объёма $1$ моль воды при н.у.?',
+      a: 'Закон Авогадро ($V_m = 22{,}4$ л/моль) применим <strong>только к газам</strong>! При $0^\\circ\\text{C}$ вода — жидкость/лёд, и $1$ моль ($18$ г) занимает около $18$ мл, а не $22{,}4$ л.' }
+  ];
+
   /* ===================== RENDER: EXAM SIMULATOR ===================== */
   var examTicket = null;
   var examScores = [0, 0, 0];
   var examRevealed = false;
+  var examBonusList = []; // up to 3 drawn tricky questions: { qObj, revealed }
   var examTimerSec = 45 * 60;
   var examTimerId = null;
   var examRunning = false;
@@ -891,14 +962,28 @@
     examTicket = {
       id: Date.now(),
       num: Math.floor(1 + Math.random() * 30),
-      q1: { topic: t1.title, title: tb.title, answerHtml: tb.html },
-      q2: { topic: t2.title, promptHtml: pTask.promptHtml, answerHtml: pTask.solutionHtml },
-      q3: { title: chain.title, nodes: chain.nodes, steps: chain.steps }
+      q1: { topicId: t1.id, topic: t1.title, title: tb.title, answerHtml: tb.html },
+      q2: { topicId: t2.id, topic: t2.title, promptHtml: pTask.promptHtml, answerHtml: pTask.solutionHtml },
+      q3: { topicId: 'topic-05', title: chain.title, nodes: chain.nodes, steps: chain.steps }
     };
     examScores = [0, 0, 0];
     examRevealed = false;
+    examBonusList = [];
     stopExamTimer();
     examTimerSec = 45 * 60;
+  }
+
+  function drawBonusQuestion() {
+    if (!examTicket || examBonusList.length >= 3) return false;
+    var usedIds = examBonusList.map(function (b) { return b.qObj.id; });
+    var ticketTopicIds = [examTicket.q1.topicId, examTicket.q2.topicId, examTicket.q3.topicId];
+    var available = TRICKY_ORAL_QUESTIONS.filter(function (q) { return usedIds.indexOf(q.id) === -1; });
+    if (!available.length) return false;
+    var matched = available.filter(function (q) { return ticketTopicIds.indexOf(q.topicId) !== -1; });
+    var pool = matched.length ? matched : available;
+    var chosen = pool[Math.floor(Math.random() * pool.length)];
+    examBonusList.push({ qObj: chosen, revealed: false });
+    return true;
   }
 
   function gradeFromTotal(sum) {
@@ -945,6 +1030,7 @@
           '<button id="exam-timer-toggle" type="button" class="btn btn-sm">' + (examRunning ? 'Пауза' : 'Старт таймера') + '</button>' +
         '</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<button id="exam-bonus-btn" type="button" class="btn btn-warning btn-sm"' + (examBonusList.length >= 3 ? ' disabled' : '') + '>Доп. вопрос преподавателя (' + examBonusList.length + '/3)</button>' +
           '<button id="exam-reveal" type="button" class="btn btn-sm ' + (examRevealed ? '' : 'btn-primary') + '">' + (examRevealed ? 'Скрыть ответы' : 'Показать эталонные ответы') + '</button>' +
           '<button id="exam-new" type="button" class="btn btn-sm">Новый билет ↻</button>' +
         '</div>' +
@@ -974,6 +1060,23 @@
         rubricBlock(2) +
       '</div>' +
 
+      (examBonusList.length
+        ? '<div class="bonus-q-section">' +
+            '<div class="section-heading"><h2>Дополнительные вопросы на засыпку</h2><span>Приоритет по темам текущего билета</span></div>' +
+            examBonusList.map(function (b, bi) {
+              return '<div class="bonus-q-card">' +
+                '<div class="bonus-q-head">' +
+                  '<span class="bonus-tag">⚡ Доп. вопрос ' + (bi + 1) + '</span>' +
+                  '<a href="#' + b.qObj.topicId + '" class="bonus-topic-pill">' + b.qObj.topicLabel + '</a>' +
+                '</div>' +
+                '<div class="practice-prompt" style="margin-bottom:10px"><strong>' + b.qObj.q + '</strong></div>' +
+                '<button type="button" class="btn btn-warning btn-sm" data-bonus-toggle="' + bi + '">' + (b.revealed ? 'Скрыть эталонный ответ' : 'Показать эталонный ответ') + '</button>' +
+                (b.revealed ? '<div class="bonus-answer">' + b.qObj.a + '</div>' : '') +
+              '</div>';
+            }).join('') +
+          '</div>'
+        : '') +
+
       (examRevealed
         ? '<div class="quiz-score-bar">' +
             '<div>Итог: <strong class="mono" style="font-size:1.2rem">' + totalScore + ' / 15</strong> → Оценка: <strong>' + gr.grade + ' (' + gr.label + ')</strong></div>' +
@@ -1001,6 +1104,27 @@
           }
         }, 1000);
       }
+    });
+
+    var bonusBtn = document.getElementById('exam-bonus-btn');
+    if (bonusBtn) {
+      bonusBtn.addEventListener('click', function () {
+        if (drawBonusQuestion()) {
+          renderExam(main);
+          var sec = main.querySelector('.bonus-q-section');
+          if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
+
+    main.querySelectorAll('[data-bonus-toggle]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var bi = parseInt(this.getAttribute('data-bonus-toggle'), 10);
+        if (examBonusList[bi]) {
+          examBonusList[bi].revealed = !examBonusList[bi].revealed;
+          renderExam(main);
+        }
+      });
     });
 
     document.getElementById('exam-reveal').addEventListener('click', function () {
@@ -1148,7 +1272,585 @@
     }
   }
 
+  /* ===================== DATA: ORBITAL ERROR FINDER (14 TASKS) ===================== */
+  var ORB_ERROR_CHOICES = [
+    'Принцип Паули',
+    'Правило Хунда',
+    'Правило Клечковского',
+    'Проскок электрона не учтён',
+    'Ошибки нет'
+  ];
+
+  // Each subshell: { label, boxes: ['↑↓','↑',''], bad?: [indices] }
+  var ORBITAL_ERROR_TASKS = [
+    {
+      id: 'oe-1', title: '$\\ce{N}$ ($Z=7$, осн. состояние)', ans: 'Правило Хунда',
+      shown: [
+        { label: '2s', boxes: ['↑↓'] },
+        { label: '2p', boxes: ['↑↓', '↑', ''], bad: [0, 2] }
+      ],
+      fixed: [
+        { label: '2s', boxes: ['↑↓'] },
+        { label: '2p', boxes: ['↑', '↑', '↑'] }
+      ],
+      exp: 'Классическая ошибка на <strong>правило Хунда</strong>: при наличии пустой $2p$-орбитали три электрона обязаны сначала занять все три ячейки по одному с параллельными спинами.'
+    },
+    {
+      id: 'oe-2', title: '$\\ce{C}$ ($Z=6$, осн. состояние)', ans: 'Принцип Паули',
+      shown: [
+        { label: '2s', boxes: ['↑↓'] },
+        { label: '2p', boxes: ['↑↑', '', ''], bad: [0] }
+      ],
+      fixed: [
+        { label: '2s', boxes: ['↑↓'] },
+        { label: '2p', boxes: ['↑', '↑', ''] }
+      ],
+      exp: 'В одной ячейке показаны два электрона с <strong>одинаковыми спинами</strong> (↑↑) — прямое нарушение <strong>принципа запрета Паули</strong> (и заодно правила Хунда для $2p^2$).'
+    },
+    {
+      id: 'oe-3', title: '$\\ce{B}$ ($Z=5$, осн. состояние)', ans: 'Принцип Паули',
+      shown: [
+        { label: '1s', boxes: ['↑↓↑'], bad: [0] },
+        { label: '2s', boxes: ['↑↓'] }
+      ],
+      fixed: [
+        { label: '1s', boxes: ['↑↓'] },
+        { label: '2s', boxes: ['↑↓'] },
+        { label: '2p', boxes: ['↑', '', ''] }
+      ],
+      exp: 'На одной орбитали не может находиться <strong>3 электрона</strong> — нарушен <strong>принцип запрета Паули</strong> (максимум 2 электрона с антипараллельными спинами ↑↓).'
+    },
+    {
+      id: 'oe-4', title: '$\\ce{O}$ ($Z=8$, осн. состояние)', ans: 'Правило Хунда',
+      shown: [
+        { label: '2s', boxes: ['↑↓'] },
+        { label: '2p', boxes: ['↑↓', '↑↓', ''], bad: [1, 2] }
+      ],
+      fixed: [
+        { label: '2s', boxes: ['↑↓'] },
+        { label: '2p', boxes: ['↑↓', '↑', '↑'] }
+      ],
+      exp: 'Нарушено <strong>правило Хунда</strong>: четыре $2p$-электрона должны дать <em>одну</em> пару и <em>два</em> неспаренных электрона (оставлять пустую ячейку нельзя!).'
+    },
+    {
+      id: 'oe-5', title: '$\\ce{Cr}$ ($Z=24$, осн. состояние)', ans: 'Проскок электрона не учтён',
+      shown: [
+        { label: '3d', boxes: ['↑', '↑', '↑', '↑', ''], bad: [4] },
+        { label: '4s', boxes: ['↑↓'], bad: [0] }
+      ],
+      fixed: [
+        { label: '3d', boxes: ['↑', '↑', '↑', '↑', '↑'] },
+        { label: '4s', boxes: ['↑'] }
+      ],
+      exp: 'У хрома происходит <strong>проскок электрона</strong> с $4s$ на $3d$ ради устойчивого полузаполненного подуровня $3d^5$: правильно $[\\text{Ar}]3d^5 4s^1$ (6 неспаренных $e^-$).'
+    },
+    {
+      id: 'oe-6', title: '$\\ce{Cu}$ ($Z=29$, осн. состояние)', ans: 'Проскок электрона не учтён',
+      shown: [
+        { label: '3d', boxes: ['↑↓', '↑↓', '↑↓', '↑↓', '↑'], bad: [4] },
+        { label: '4s', boxes: ['↑↓'], bad: [0] }
+      ],
+      fixed: [
+        { label: '3d', boxes: ['↑↓', '↑↓', '↑↓', '↑↓', '↑↓'] },
+        { label: '4s', boxes: ['↑'] }
+      ],
+      exp: 'У меди происходит <strong>проскок электрона</strong> ради полностью заполненного $3d^{10}$: правильно $[\\text{Ar}]3d^{10} 4s^1$ (1 неспаренный $e^-$).'
+    },
+    {
+      id: 'oe-7', title: '$\\ce{K}$ ($Z=19$, осн. состояние)', ans: 'Правило Клечковского',
+      shown: [
+        { label: '3d', boxes: ['↑', '', '', '', ''], bad: [0] },
+        { label: '4s', boxes: [''], bad: [0] }
+      ],
+      fixed: [
+        { label: '3d', boxes: ['', '', '', '', ''] },
+        { label: '4s', boxes: ['↑'] }
+      ],
+      exp: 'Нарушено <strong>правило Клечковского</strong>: у $4s$ сумма $n+l = 4$, а у $3d$ — $n+l = 5$. 19-й электрон калия обязан занять $4s^1$!'
+    },
+    {
+      id: 'oe-8', title: '$\\ce{Sc}$ ($Z=21$, осн. состояние)', ans: 'Правило Клечковского',
+      shown: [
+        { label: '3d', boxes: ['↑', '↑', '↑', '', ''], bad: [1, 2] },
+        { label: '4s', boxes: [''], bad: [0] }
+      ],
+      fixed: [
+        { label: '3d', boxes: ['↑', '', '', '', ''] },
+        { label: '4s', boxes: ['↑↓'] }
+      ],
+      exp: 'У обычного $d$-элемента $\\ce{Sc}$ сначала полностью заполняется подуровень $4s^2$, и лишь затем 21-й электрон идёт на $3d^1$ (правило Клечковского).'
+    },
+    {
+      id: 'oe-9', title: '$\\ce{P}$ ($Z=15$, осн. состояние)', ans: 'Правило Хунда',
+      shown: [
+        { label: '3s', boxes: ['↑↓'] },
+        { label: '3p', boxes: ['↑', '↑', '↓'], bad: [2] }
+      ],
+      fixed: [
+        { label: '3s', boxes: ['↑↓'] },
+        { label: '3p', boxes: ['↑', '↑', '↑'] }
+      ],
+      exp: 'Третий электрон на $3p$ показан с <strong>антипараллельным</strong> спином (↓). По <strong>правилу Хунда</strong> спины неспаренных электронов на одном подуровне должны быть параллельны (↑↑↑).'
+    },
+    {
+      id: 'oe-10', title: '$\\ce{F}$ ($Z=9$, осн. состояние)', ans: 'Принцип Паули',
+      shown: [
+        { label: '2s', boxes: ['↓↓'], bad: [0] },
+        { label: '2p', boxes: ['↑↓', '↑↓', '↑'] }
+      ],
+      fixed: [
+        { label: '2s', boxes: ['↑↓'] },
+        { label: '2p', boxes: ['↑↓', '↑↓', '↑'] }
+      ],
+      exp: 'На $2s$-орбитали два электрона с параллельными спинами (↓↓) — это нарушает <strong>принцип запрета Паули</strong>.'
+    },
+    {
+      id: 'oe-11', title: '$\\ce{Mo}$ ($Z=42$, осн. состояние)', ans: 'Проскок электрона не учтён',
+      shown: [
+        { label: '4d', boxes: ['↑', '↑', '↑', '↑', ''], bad: [4] },
+        { label: '5s', boxes: ['↑↓'], bad: [0] }
+      ],
+      fixed: [
+        { label: '4d', boxes: ['↑', '↑', '↑', '↑', '↑'] },
+        { label: '5s', boxes: ['↑'] }
+      ],
+      exp: 'Молибден находится прямо под хромом в 6-й группе — у него тоже <strong>проскок электрона</strong>: $[\\text{Kr}]4d^5 5s^1$!'
+    },
+    {
+      id: 'oe-12', title: '$\\ce{O}$ ($Z=8$, осн. состояние)', ans: 'Ошибки нет',
+      shown: [
+        { label: '2s', boxes: ['↑↓'] },
+        { label: '2p', boxes: ['↑', '↑↓', '↑'] }
+      ],
+      fixed: null,
+      exp: '<strong>Ошибки нет!</strong> Все три $2p$-орбитали вырождены, поэтому пара может находиться в любой из трёх ячеек — здесь 1 пара и 2 параллельных неспаренных электрона.'
+    },
+    {
+      id: 'oe-13', title: '$\\ce{Cr}$ ($Z=24$, осн. состояние)', ans: 'Ошибки нет',
+      shown: [
+        { label: '3d', boxes: ['↑', '↑', '↑', '↑', '↑'] },
+        { label: '4s', boxes: ['↑'] }
+      ],
+      fixed: null,
+      exp: '<strong>Ошибки нет!</strong> Проскок электрона учтён верно: $[\\text{Ar}]3d^5 4s^1$, все 6 неспаренных электронов.'
+    },
+    {
+      id: 'oe-14', title: '$\\ce{Fe}$ ($Z=26$, осн. состояние)', ans: 'Ошибки нет',
+      shown: [
+        { label: '3d', boxes: ['↑↓', '↑', '↑', '↑', '↑'] },
+        { label: '4s', boxes: ['↑↓'] }
+      ],
+      fixed: null,
+      exp: '<strong>Ошибки нет!</strong> Конфигурация железа $[\\text{Ar}]3d^6 4s^2$: $4s$ заполнен полностью, а 6 электронов на $3d$ дают 1 пару и 4 неспаренных.'
+    }
+  ];
+
+  /* ===================== DATA: ORBITAL BUILDER (15 TASKS) ===================== */
+  var ORBITAL_BUILD_TASKS = [
+    { id: 'ob-c',  group: 'basic',   sym: 'C',    label: '$\\ce{C}$ ($Z=6$, осн.)', core: '[He]', total: 4, hint: '4 валентных электрона на $2s, 2p$.',
+      subshells: [{ label: '2s', boxes: 1, req: 2 }, { label: '2p', boxes: 3, req: 2 }] },
+    { id: 'ob-n',  group: 'basic',   sym: 'N',    label: '$\\ce{N}$ ($Z=7$, осн.)', core: '[He]', total: 5, hint: '5 валентных электронов: правило Хунда для $2p^3$!',
+      subshells: [{ label: '2s', boxes: 1, req: 2 }, { label: '2p', boxes: 3, req: 3 }] },
+    { id: 'ob-o',  group: 'basic',   sym: 'O',    label: '$\\ce{O}$ ($Z=8$, осн.)', core: '[He]', total: 6, hint: '6 валентных электронов на $2s, 2p$.',
+      subshells: [{ label: '2s', boxes: 1, req: 2 }, { label: '2p', boxes: 3, req: 4 }] },
+    { id: 'ob-f',  group: 'basic',   sym: 'F',    label: '$\\ce{F}$ ($Z=9$, осн.)', core: '[He]', total: 7, hint: '7 валентных электронов (1 неспаренный).',
+      subshells: [{ label: '2s', boxes: 1, req: 2 }, { label: '2p', boxes: 3, req: 5 }] },
+    { id: 'ob-p',  group: 'basic',   sym: 'P',    label: '$\\ce{P}$ ($Z=15$, осн.)', core: '[Ne]', total: 5, hint: '5 валентных электронов на $3s, 3p$.',
+      subshells: [{ label: '3s', boxes: 1, req: 2 }, { label: '3p', boxes: 3, req: 3 }] },
+    { id: 'ob-s',  group: 'basic',   sym: 'S',    label: '$\\ce{S}$ ($Z=16$, осн.)', core: '[Ne]', total: 6, hint: '6 валентных электронов на $3s, 3p$.',
+      subshells: [{ label: '3s', boxes: 1, req: 2 }, { label: '3p', boxes: 3, req: 4 }] },
+    { id: 'ob-cl', group: 'basic',   sym: 'Cl',   label: '$\\ce{Cl}$ ($Z=17$, осн.)', core: '[Ne]', total: 7, hint: '7 валентных электронов на $3s, 3p$.',
+      subshells: [{ label: '3s', boxes: 1, req: 2 }, { label: '3p', boxes: 3, req: 5 }] },
+    { id: 'ob-sc', group: 'd',       sym: 'Sc',   label: '$\\ce{Sc}$ ($Z=21$, осн.)', core: '[Ar]', total: 3, hint: '3 валентных электрона: сначала $4s^2$, затем $3d^1$.',
+      subshells: [{ label: '3d', boxes: 5, req: 1 }, { label: '4s', boxes: 1, req: 2 }] },
+    { id: 'ob-ti', group: 'd',       sym: 'Ti',   label: '$\\ce{Ti}$ ($Z=22$, осн.)', core: '[Ar]', total: 4, hint: '4 валентных электрона: не забудьте правило Хунда на $3d^2$!',
+      subshells: [{ label: '3d', boxes: 5, req: 2 }, { label: '4s', boxes: 1, req: 2 }] },
+    { id: 'ob-fe', group: 'd',       sym: 'Fe',   label: '$\\ce{Fe}$ ($Z=26$, осн.)', core: '[Ar]', total: 8, hint: '8 валентных электронов на $3d$ и $4s$.',
+      subshells: [{ label: '3d', boxes: 5, req: 6 }, { label: '4s', boxes: 1, req: 2 }] },
+    { id: 'ob-cr', group: 'd',       sym: 'Cr',   label: '$\\ce{Cr}$ ($Z=24$, осн. — проскок!)', core: '[Ar]', total: 6, jump: true, hint: 'Осторожно! Вспомните проскок электрона с $4s$ на $3d$!',
+      subshells: [{ label: '3d', boxes: 5, req: 5 }, { label: '4s', boxes: 1, req: 1 }] },
+    { id: 'ob-cu', group: 'd',       sym: 'Cu',   label: '$\\ce{Cu}$ ($Z=29$, осн. — проскок!)', core: '[Ar]', total: 11, jump: true, hint: 'Осторожно! Устойчивый полностью заполненный $3d^{10}$!',
+      subshells: [{ label: '3d', boxes: 5, req: 10 }, { label: '4s', boxes: 1, req: 1 }] },
+    { id: 'ob-se1', group: 'excited', sym: 'Se*',  label: '$\\ce{Se^*}$ ($Z=34$, возб. $W=4$)', core: '[Ar]3d¹⁰', total: 6, excited: true, unpairedReq: 4,
+      hint: 'В основном состоянии $4s^2 4p^4$ (2 неспаренных). Распарьте 1 пару на пустую $4d$-орбиталь!',
+      subshells: [{ label: '4s', boxes: 1, req: 2 }, { label: '4p', boxes: 3, req: 3 }, { label: '4d', boxes: 5, req: 1 }] },
+    { id: 'ob-se2', group: 'excited', sym: 'Se**', label: '$\\ce{Se^{**}}$ ($Z=34$, возб. $W=6$)', core: '[Ar]3d¹⁰', total: 6, excited: true, unpairedReq: 6,
+      hint: 'Распарьте обе пары ($4s^2$ и $4p^4$) на свободные $4d$-орбитали — нужно 6 неспаренных электронов!',
+      subshells: [{ label: '4s', boxes: 1, req: 1 }, { label: '4p', boxes: 3, req: 3 }, { label: '4d', boxes: 5, req: 2 }] },
+    { id: 'ob-zr1', group: 'excited', sym: 'Zr*',  label: '$\\ce{Zr^*}$ ($Z=40$, возб. $W=4$)', core: '[Kr]', total: 4, excited: true, unpairedReq: 4,
+      hint: 'В основном состоянии у циркония $4d^2 5s^2$. Переведите 1 электрон с $5s$ на $4d$, чтобы получить $W=4$!',
+      subshells: [{ label: '4d', boxes: 5, req: 3 }, { label: '5s', boxes: 1, req: 1 }] }
+  ];
+
+  var atomTab = 'core'; // core | error | build
+  var orbErrPool = [];
+  var orbErrIdx = 0;
+  var orbErrDone = false;
+  var orbBuildFilter = 'all';
+  var orbBuildIdx = 0;
+  var orbBuildState = null; // array of arrays of 0|1|2
+  var orbBuildResult = null; // { ok, msg, badSubshells[] }
+  var orbBuildShowSol = false;
+
+  function renderSubshellsStatic(subshells, highlightBad) {
+    return '<div class="orb-row-flex">' + subshells.map(function (sh) {
+      var boxesHtml = sh.boxes.map(function (txt, idx) {
+        var isBad = highlightBad && sh.bad && sh.bad.indexOf(idx) !== -1;
+        var cls = 'orbital-box' + (txt.length > 2 ? ' orb-box-wide' : '') + (isBad ? ' orb-box-bad' : '');
+        return '<div class="' + cls + '">' + (txt || '&nbsp;') + '</div>';
+      }).join('');
+      return '<div class="orb-subshell"><div class="orb-boxes-row">' + boxesHtml + '</div><span class="orbital-label">' + sh.label + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  function makeIdealBoxes(boxesCount, elecCount) {
+    var out = [];
+    for (var i = 0; i < boxesCount; i++) out.push(0);
+    for (var j = 0; j < elecCount && j < boxesCount; j++) out[j] = 1;
+    for (var k = boxesCount; k < elecCount && (k - boxesCount) < boxesCount; k++) out[k - boxesCount] = 2;
+    return out.map(function (v) { return v === 2 ? '↑↓' : (v === 1 ? '↑' : ''); });
+  }
+
+  function getFilteredBuildTasks() {
+    if (orbBuildFilter === 'all') return ORBITAL_BUILD_TASKS;
+    return ORBITAL_BUILD_TASKS.filter(function (t) { return t.group === orbBuildFilter; });
+  }
+
+  function initBuildState(task) {
+    orbBuildState = task.subshells.map(function (sh) {
+      var arr = [];
+      for (var i = 0; i < sh.boxes; i++) arr.push(0);
+      return arr;
+    });
+    orbBuildResult = null;
+    orbBuildShowSol = false;
+  }
+
+  function validateOrbitalBuild(task, state) {
+    var totalPlaced = 0;
+    var subCounts = state.map(function (arr) {
+      var s = arr.reduce(function (a, b) { return a + b; }, 0);
+      totalPlaced += s;
+      return s;
+    });
+
+    if (totalPlaced !== task.total) {
+      var diff = task.total - totalPlaced;
+      return {
+        ok: false,
+        msg: 'Неверное число электронов: расставлено <strong>' + totalPlaced + '</strong>, нужно <strong>' + task.total + '</strong> (' + (diff > 0 ? 'добавьте ещё ' + diff : 'уберите ' + Math.abs(diff)) + ').',
+        badIdx: []
+      };
+    }
+
+    // Specific check for Cr / Cu forgotten electron jump
+    if (task.jump) {
+      var dIdx = 0, sIdx = 1;
+      if (subCounts[sIdx] === 2 && subCounts[dIdx] === task.subshells[dIdx].req - 1) {
+        return {
+          ok: false,
+          msg: '<strong>Забыт проскок электрона!</strong> У $\\ce{' + task.sym + '}$ один электрон переходит с $4s$ на $3d$ ради устойчивого подуровня $3d^{' + task.subshells[dIdx].req + '}4s^1$.',
+          badIdx: [0, 1]
+        };
+      }
+    }
+
+    // Specific check for excited states (Se*, Se**, Zr*)
+    if (task.excited) {
+      var subMismatchExc = false;
+      var badExc = [];
+      task.subshells.forEach(function (sh, i) {
+        if (subCounts[i] !== sh.req) {
+          subMismatchExc = true;
+          badExc.push(i);
+        }
+      });
+      if (subMismatchExc) {
+        var expectedFormula = task.subshells.map(function (sh) { return sh.label + '^{' + sh.req + '}'; }).join('\\,');
+        return {
+          ok: false,
+          msg: '<strong>Неверный перевод в возбуждённое состояние.</strong> Для $\\ce{' + task.sym + '}$ (валентность $W=' + task.unpairedReq + '$) требуется распределение $' + expectedFormula + '$ (ровно ' + task.unpairedReq + ' неспаренных электрона).',
+          badIdx: badExc
+        };
+      }
+    }
+
+    // General subshell occupancy check
+    var wrongSubs = [];
+    task.subshells.forEach(function (sh, i) {
+      if (subCounts[i] !== sh.req) wrongSubs.push(i);
+    });
+    if (wrongSubs.length) {
+      var expF = task.subshells.map(function (sh) { return sh.label + '^{' + sh.req + '}'; }).join('\\,');
+      return {
+        ok: false,
+        msg: 'Неверное распределение электронов по подуровням. Ожидается: $' + expF + '$.',
+        badIdx: wrongSubs
+      };
+    }
+
+    // Hund's rule check (PERMUTATION-INVARIANT!)
+    var hundBad = [];
+    task.subshells.forEach(function (sh, i) {
+      var arr = state[i];
+      var m = sh.boxes;
+      var c = subCounts[i];
+      var ones = 0, twos = 0;
+      arr.forEach(function (v) { if (v === 1) ones++; else if (v === 2) twos++; });
+      var expectedTwos = Math.max(0, c - m);
+      var expectedOnes = c - 2 * expectedTwos;
+      if (twos !== expectedTwos || ones !== expectedOnes) {
+        hundBad.push(i);
+      }
+    });
+
+    if (hundBad.length) {
+      var badLabels = hundBad.map(function (i) { return '<code>' + task.subshells[i].label + '</code>'; }).join(', ');
+      return {
+        ok: false,
+        msg: '<strong>Нарушено правило Хунда</strong> на подуровне ' + badLabels + ': нельзя спаривать электроны в одной ячейке, пока на том же подуровне остаются пустые ячейки!',
+        badIdx: hundBad
+      };
+    }
+
+    return {
+      ok: true,
+      msg: '<strong>Отлично! Конфигурация верна</strong> (принимается любая эквивалентная перестановка электронов внутри вырожденного подуровня).',
+      badIdx: []
+    };
+  }
+
+  function toSup(n) {
+    var map = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹' };
+    return String(n).split('').map(function (c) { return map[c] || c; }).join('');
+  }
+
+  function renderOrbitalErrorTab(main, tabBar) {
+    if (!orbErrPool.length) { orbErrPool = shuffle(ORBITAL_ERROR_TASKS); orbErrIdx = 0; }
+    var task = orbErrPool[orbErrIdx % orbErrPool.length];
+    var st = getStat('atom_err');
+
+    main.innerHTML =
+      '<div class="page-header">' +
+        '<h1>Тренажёр: атом и тренды ПС</h1>' +
+        '<p>Квантовые ячейки, поиск ошибок в схемах, интерактивный конструктор конфигураций и тренды ПС.</p>' +
+      '</div>' +
+      tabBar +
+      '<div class="trainer-shell">' +
+        '<div class="trainer-stats">' +
+          '<span>Верно: <strong id="oe-ok">' + st.correct + '</strong> / <strong id="oe-tot">' + st.total + '</strong></span>' +
+          '<span>Серия: <strong id="oe-str">' + st.streak + '</strong></span>' +
+          '<span>Схема ' + ((orbErrIdx % orbErrPool.length) + 1) + ' из ' + orbErrPool.length + '</span>' +
+        '</div>' +
+        '<h3 style="text-align:center;margin:0 0 12px;font-size:1.12rem">' + task.title + '</h3>' +
+        '<div class="orb-diagram-panel" id="oe-diagram">' +
+          renderSubshellsStatic(task.shown, false) +
+          '<span style="font-size:0.82rem;color:var(--text-muted)">Какое правило нарушено на этой схеме?</span>' +
+        '</div>' +
+        '<div class="trainer-options" id="oe-opts">' +
+          ORB_ERROR_CHOICES.map(function (c) {
+            return '<button type="button" class="quiz-opt" data-oe-choice="' + c + '">' + c + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div id="oe-feedback"></div>' +
+        '<div style="display:flex;justify-content:flex-end;margin-top:16px">' +
+          '<button id="oe-next" type="button" class="btn btn-primary">Следующая схема →</button>' +
+        '</div>' +
+      '</div>';
+
+    orbErrDone = false;
+    bindAtomTopTabs(main);
+
+    main.querySelectorAll('[data-oe-choice]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (orbErrDone) return;
+        orbErrDone = true;
+        var pick = this.getAttribute('data-oe-choice');
+        var ok = (pick === task.ans);
+        var ns = updateStat('atom_err', ok);
+        document.getElementById('oe-ok').textContent = ns.correct;
+        document.getElementById('oe-tot').textContent = ns.total;
+        document.getElementById('oe-str').textContent = ns.streak;
+
+        // Highlight bad boxes on original diagram
+        var diag = document.getElementById('oe-diagram');
+        diag.innerHTML = renderSubshellsStatic(task.shown, true) +
+          '<span style="font-size:0.82rem;color:' + (task.ans === 'Ошибки нет' ? 'var(--success)' : 'var(--warning)') + '">' +
+          (task.ans === 'Ошибки нет' ? 'Схема корректна!' : 'Нарушено: ' + task.ans) + '</span>';
+
+        main.querySelectorAll('[data-oe-choice]').forEach(function (b) {
+          b.disabled = true;
+          if (b.getAttribute('data-oe-choice') === task.ans) b.classList.add('correct');
+          else if (b === btn && !ok) b.classList.add('wrong');
+        });
+
+        var fixedHtml = task.fixed
+          ? '<div class="orb-diagram-panel is-correct-panel" style="margin-top:12px;margin-bottom:0;padding:12px"><span style="font-size:0.78rem;color:var(--success);font-weight:700">Правильная схема:</span>' + renderSubshellsStatic(task.fixed, false) + '</div>'
+          : '';
+
+        var fb = document.getElementById('oe-feedback');
+        fb.innerHTML = '<div class="quiz-explanation' + (ok ? '' : ' is-wrong') + '" style="margin-top:14px">' +
+          '<strong>' + (ok ? 'Верно!' : 'Ошибка. Правильный ответ: ' + task.ans + '.') + '</strong> ' + task.exp +
+        '</div>' + fixedHtml;
+        if (window.renderChemMath) window.renderChemMath(fb);
+      });
+    });
+
+    document.getElementById('oe-next').addEventListener('click', function () {
+      orbErrIdx++;
+      renderOrbitalErrorTab(main, tabBar);
+    });
+
+    if (window.renderChemMath) window.renderChemMath(main);
+  }
+
+  function renderOrbitalBuildTab(main, tabBar) {
+    var list = getFilteredBuildTasks();
+    if (!list.length) { orbBuildFilter = 'all'; list = ORBITAL_BUILD_TASKS; }
+    var task = list[orbBuildIdx % list.length];
+    if (!orbBuildState || orbBuildState.length !== task.subshells.length ||
+        orbBuildState.some(function (a, i) { return a.length !== task.subshells[i].boxes; })) {
+      initBuildState(task);
+    }
+    var st = getStat('atom_build');
+
+    var totalPlaced = 0;
+    var liveParts = [];
+    var unpairedCount = 0;
+    task.subshells.forEach(function (sh, si) {
+      var cnt = orbBuildState[si].reduce(function (a, b) { return a + b; }, 0);
+      totalPlaced += cnt;
+      orbBuildState[si].forEach(function (v) { if (v === 1) unpairedCount++; });
+      if (cnt > 0) liveParts.push(sh.label + toSup(cnt));
+    });
+
+    var subHtml = task.subshells.map(function (sh, si) {
+      var isBadSub = orbBuildResult && !orbBuildResult.ok && orbBuildResult.badIdx.indexOf(si) !== -1;
+      var isOkSub = orbBuildResult && orbBuildResult.ok;
+      var btns = orbBuildState[si].map(function (v, bi) {
+        var arrow = v === 2 ? '↑↓' : (v === 1 ? '↑' : '&nbsp;');
+        var cls = 'orb-cell-btn state-' + v + (isBadSub ? ' is-bad' : (isOkSub ? ' is-ok' : ''));
+        return '<button type="button" class="' + cls + '" data-si="' + si + '" data-bi="' + bi + '" aria-label="' + sh.label + ' ячейка ' + (bi + 1) + '">' + arrow + '</button>';
+      }).join('');
+      return '<div class="orb-subshell"><div class="orb-boxes-row">' + btns + '</div><span class="orbital-label">' + sh.label + '</span></div>';
+    }).join('');
+
+    var idealHtml = '';
+    if (orbBuildShowSol) {
+      var idealSubs = task.subshells.map(function (sh) {
+        return { label: sh.label, boxes: makeIdealBoxes(sh.boxes, sh.req) };
+      });
+      idealHtml = '<div class="orb-diagram-panel is-correct-panel" style="margin-top:14px;margin-bottom:0;padding:12px">' +
+        '<span style="font-size:0.78rem;color:var(--success);font-weight:700">Пример верной схемы (допускается любая перестановка внутри подуровня):</span>' +
+        renderSubshellsStatic(idealSubs, false) +
+      '</div>';
+    }
+
+    main.innerHTML =
+      '<div class="page-header">' +
+        '<h1>Тренажёр: атом и тренды ПС</h1>' +
+        '<p>Квантовые ячейки, поиск ошибок в схемах, интерактивный конструктор конфигураций и тренды ПС.</p>' +
+      '</div>' +
+      tabBar +
+      '<div class="filter-bar">' +
+        [['all', 'Все (15)'], ['basic', 'Базовые'], ['d', 'd-элементы и проскок'], ['excited', 'Возбуждённые (*)']].map(function (f) {
+          return '<button type="button" class="chip' + (orbBuildFilter === f[0] ? ' active' : '') + '" data-ob-f="' + f[0] + '">' + f[1] + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="trainer-shell">' +
+        '<div class="trainer-stats">' +
+          '<span>Верно: <strong>' + st.correct + '</strong> / <strong>' + st.total + '</strong></span>' +
+          '<span>Задание ' + ((orbBuildIdx % list.length) + 1) + ' из ' + list.length + '</span>' +
+        '</div>' +
+        '<div style="text-align:center;margin-bottom:10px">' +
+          '<div style="font-size:1.25rem;font-weight:700">' + task.label + '</div>' +
+          '<div style="font-size:0.84rem;color:var(--text-muted);margin-top:4px">' + task.hint + '</div>' +
+        '</div>' +
+        '<div class="orb-diagram-panel">' +
+          '<span style="font-size:0.77rem;color:var(--text-dim)">Нажимайте на ячейку: пусто → <b>↑</b> → <b>↑↓</b> → пусто</span>' +
+          '<div class="orb-row-flex">' + subHtml + '</div>' +
+          '<div class="orb-live-bar">' +
+            '<span>Электронов: <strong' + (totalPlaced === task.total ? ' style="color:var(--success)"' : '') + '>' + totalPlaced + ' / ' + task.total + '</strong></span>' +
+            '<span>Неспаренных: <strong>' + unpairedCount + '</strong></span>' +
+            '<span>Формула: <strong>' + task.core + ' ' + (liveParts.length ? liveParts.join(' ') : '—') + '</strong></span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="fc-controls" style="margin-bottom:0">' +
+          '<button id="ob-check" type="button" class="btn btn-primary">Проверить</button>' +
+          '<button id="ob-clear" type="button" class="btn btn-sm">Очистить</button>' +
+          '<button id="ob-sol" type="button" class="btn btn-sm">' + (orbBuildShowSol ? 'Скрыть схему' : 'Показать правильную схему') + '</button>' +
+          '<button id="ob-next" type="button" class="btn btn-sm">Следующее задание →</button>' +
+        '</div>' +
+        (orbBuildResult
+          ? '<div class="quiz-explanation' + (orbBuildResult.ok ? '' : ' is-wrong') + '" style="margin-top:14px">' + orbBuildResult.msg + '</div>'
+          : '') +
+        idealHtml +
+      '</div>';
+
+    bindAtomTopTabs(main);
+
+    main.querySelectorAll('[data-ob-f]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        orbBuildFilter = this.getAttribute('data-ob-f');
+        orbBuildIdx = 0;
+        var nextList = getFilteredBuildTasks();
+        initBuildState(nextList[0]);
+        renderOrbitalBuildTab(main, tabBar);
+      });
+    });
+
+    main.querySelectorAll('.orb-cell-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var si = parseInt(this.getAttribute('data-si'), 10);
+        var bi = parseInt(this.getAttribute('data-bi'), 10);
+        orbBuildState[si][bi] = (orbBuildState[si][bi] + 1) % 3;
+        orbBuildResult = null;
+        renderOrbitalBuildTab(main, tabBar);
+      });
+    });
+
+    document.getElementById('ob-check').addEventListener('click', function () {
+      orbBuildResult = validateOrbitalBuild(task, orbBuildState);
+      updateStat('atom_build', orbBuildResult.ok);
+      renderOrbitalBuildTab(main, tabBar);
+    });
+    document.getElementById('ob-clear').addEventListener('click', function () {
+      initBuildState(task);
+      renderOrbitalBuildTab(main, tabBar);
+    });
+    document.getElementById('ob-sol').addEventListener('click', function () {
+      orbBuildShowSol = !orbBuildShowSol;
+      renderOrbitalBuildTab(main, tabBar);
+    });
+    document.getElementById('ob-next').addEventListener('click', function () {
+      orbBuildIdx = (orbBuildIdx + 1) % list.length;
+      initBuildState(list[orbBuildIdx]);
+      renderOrbitalBuildTab(main, tabBar);
+    });
+
+    if (window.renderChemMath) window.renderChemMath(main);
+  }
+
+  function bindAtomTopTabs(main) {
+    main.querySelectorAll('[data-atom-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        atomTab = this.getAttribute('data-atom-tab');
+        renderAtomTrainer(main);
+      });
+    });
+  }
+
   function renderAtomTrainer(main) {
+    var tabBar =
+      '<div class="tabs-bar" style="margin-bottom:14px">' +
+        [['core', 'Ядро, изотопы и тренды'], ['error', 'Найди ошибку в схеме'], ['build', 'Собери конфигурацию']].map(function (t) {
+          return '<button type="button" class="tab-btn' + (atomTab === t[0] ? ' active' : '') + '" data-atom-tab="' + t[0] + '">' + t[1] + '</button>';
+        }).join('') +
+      '</div>';
+
+    if (atomTab === 'error') { renderOrbitalErrorTab(main, tabBar); return; }
+    if (atomTab === 'build') { renderOrbitalBuildTab(main, tabBar); return; }
+
     if (!currentAtomQ) currentAtomQ = genAtomQuestion();
     var q = currentAtomQ;
     var st = getStat('atom');
@@ -1156,8 +1858,9 @@
     main.innerHTML =
       '<div class="page-header">' +
         '<h1>Тренажёр: атом и тренды ПС</h1>' +
-        '<p>Генератор задач на $p^+, n^0, e^-$, нуклонные числа, изотопы/изобары/изотоны и сравнение $R, E_I, E_{\\text{ср}}$ (включая исключения!).</p>' +
+        '<p>Квантовые ячейки, поиск ошибок в схемах, интерактивный конструктор конфигураций и тренды ПС.</p>' +
       '</div>' +
+      tabBar +
       '<div class="filter-bar">' +
         [['mix', 'Микс'], ['particles', 'p⁺ / n⁰ / A'], ['isotopes', 'Изотопы / изобары'], ['trends', 'Сравнение R / Eᵢ / Eср']].map(function (m) {
           return '<button type="button" class="chip' + (atomMode === m[0] ? ' active' : '') + '" data-at-mode="' + m[0] + '">' + m[1] + '</button>';
@@ -1185,6 +1888,7 @@
       '</div>';
 
     var done = false;
+    bindAtomTopTabs(main);
     main.querySelectorAll('[data-at-mode]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         atomMode = this.getAttribute('data-at-mode');
